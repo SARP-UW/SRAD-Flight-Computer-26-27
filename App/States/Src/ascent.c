@@ -18,7 +18,6 @@
  * - 
  */
 
-#include <stdbool.h>
 #include <stdint.h>
 #include "kalman_filter_estimate_altitude.h"
 #include "stm32f4xx_hal.h"
