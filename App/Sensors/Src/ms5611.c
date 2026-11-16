@@ -190,20 +190,24 @@ HAL_StatusTypeDef init_ms5611(ms5611_osr_t selected_osr) {
     return HAL_OK;
 }
 
+HAL_StatusTypeDef request_ms5611_data(void) {
+    HAL_StatusTypeDef status = send_command(D1_BASE_CMD + osr); // Start pressure conversion
+    if (status != HAL_OK) return status;
+
+    status = send_command(D2_BASE_CMD + osr); // Start temperature conversion
+    if (status != HAL_OK) return status;
+
+    return HAL_OK;
+}
+
 // ref: Pages 8 and 9 of the datasheet
 HAL_StatusTypeDef update_ms5611(ms5611_data_t *data) {
     uint32_t d1, d2;
     HAL_StatusTypeDef status;
 
-    status = send_command(D1_BASE_CMD + osr); // Start pressure conversion
-    if (status != HAL_OK) return status;
-    ms5611_delay(osr); // Wait for conversion to complete
     status = read_adc(&d1);
     if (status != HAL_OK) return status;
 
-    status = send_command(D2_BASE_CMD + osr); // Start temperature conversion
-    if (status != HAL_OK) return status;
-    ms5611_delay(osr); // Wait for conversion to complete
     status = read_adc(&d2);
     if (status != HAL_OK) return status;
 
