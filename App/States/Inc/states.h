@@ -9,4 +9,4 @@ typedef enum {
     IDLE_DESCENT,
     POST_FLIGHT,
     SAFE
-} State;
+} __attribute__((packed)) State;

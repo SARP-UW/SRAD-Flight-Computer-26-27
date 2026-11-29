@@ -28,7 +28,7 @@ typedef struct {
     uint32_t post_flight_start_time; // Time when the rocket is grounded
     HAL_StatusTypeDef status;
     State prev_state; // Previous state before the current state
-} State_Context;
+} __attribute__((packed)) State_Context;
 
 /**
  * @brief Updates the state machine based on the next state and the current context.
