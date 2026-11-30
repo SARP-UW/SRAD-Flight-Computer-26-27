@@ -1,12 +1,23 @@
-// Comment
+/**
+ * @file App/Utils/Src/kalman_filter.c
+ * @authors Jude Merritt
+ * @brief Kalman filter implementation
+ */
 
 /**
  * NOTES:
  * 1. The Q matrix, which represents the process noise covariance, should be tuned through
  *    exerimental testing.
  * 2. The R_BARO and R_ACCEL values, which represent the measurement noise covariance for the
- *    barometer and accelerometer respectively, should also be tuned through experimental testing. 
+ *    barometer and accelerometer respectively, should also be tuned through experimental testing.
  */
+
+ /**
+  * Helpful References:
+  * - https://kalmanfilter.net/
+  * - https://www.youtube.com/playlist?list=PLUeHTafWecAVRogm-cRiYfydRMFUpqJok
+  * - https://www.youtube.com/playlist?list=PLX2gX-ftPVXU3oUFNATxGXY90AULiqnWT 
+  */
 
 #include "kalman_filter.h"
 #include "matrix.h"
@@ -18,35 +29,36 @@
 static const float R_BARO = 4.0f;  // 2 m standard deviation
 static const float R_ACCEL = 0.09f; // 0.3 m/s² standard deviation
 
-void kalman_init(KalmanFilter *kf, float height, float velocity, float acceleration,
+void kalman_init(kalman_filter_t *kf, float init_height, float init_velocity, float init_acceleration,
                  float height_var, float velocity_var, float acceleration_var, const float process_noise[3][3]) {
     if (kf == NULL || process_noise == NULL) {
         return;
     }
 
     // Initialize state vector
-    kf->x[0] = height;
-    kf->x[1] = velocity;
-    kf->x[2] = acceleration;
+    kf->x[0] = init_height;
+    kf->x[1] = init_velocity;
+    kf->x[2] = init_acceleration;
 
     // Initialize covariance and process noise matrices
     matrix_zero(kf->P, 3, 3);
-
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            kf->Q[i * 3 + j] = process_noise[i][j];
-        }
-    }
 
     // Set initial state variances
     kf->P[0] = height_var;
     kf->P[4] = velocity_var;
     kf->P[8] = acceleration_var;
 
+    // Initialize process noise matrix
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            kf->Q[i * 3 + j] = process_noise[i][j];
+        }
+    }
+
     kf->initialized = true;
 }
 
-void kalman_predict(KalmanFilter *kf, float dt) {
+void kalman_predict(kalman_filter_t *kf, float dt) {
     if (kf == NULL || !kf->initialized || dt <= 0.0f) {
         return;
     }
@@ -74,7 +86,7 @@ void kalman_predict(KalmanFilter *kf, float dt) {
     // Transpose state transition matrix
     matrix_transpose(F, Ft, 3, 3);
 
-    // Predict covariance: P = F * P * F^T + Q
+    // Predict process covariance: P = F * P * F^T + Q
     matrix_multiply(F, kf->P, FP, 3, 3, 3);
     matrix_multiply(FP, Ft, FPFT, 3, 3, 3);
     matrix_add(FPFT, kf->Q, Pnew, 3, 3);
@@ -83,12 +95,11 @@ void kalman_predict(KalmanFilter *kf, float dt) {
     matrix_copy(Pnew, kf->P, 3, 3);
 }
 
-static void kalman_update(KalmanFilter *kf, float z, float R, int index) {
+static void kalman_update(kalman_filter_t *kf, float z, float R, int index) {
     if (kf == NULL || !kf->initialized || R <= 0.0f) {
         return;
     }
 
-    // Innovation covariance
     float S = kf->P[index * 3 + index] + R;
 
     if (S <= 0.0f) {
@@ -102,7 +113,7 @@ static void kalman_update(KalmanFilter *kf, float z, float R, int index) {
         K[i] = kf->P[i * 3 + index] / S;
     }
 
-    // Measurement innovation
+
     float innovation = z - kf->x[index];
 
     // Update state estimate
@@ -125,17 +136,21 @@ static void kalman_update(KalmanFilter *kf, float z, float R, int index) {
     }
 }
 
-void kalman_update_baro(KalmanFilter *kf, float height) {
+void kalman_update_baro(kalman_filter_t *kf, float height) {
     if (kf == NULL || !kf->initialized)
         return;
 
-    // Ignore barometer measurements above maximum velocity
+    /**
+     * Ignore barometer measurements above maximum velocity. This is done
+     * to prevent the Kalman filter from being influenced by erroneous barometer
+     * readings while the rocket is near or above mach 1.
+     */
     if (kf->x[1] > MAX_VELOCITY)
         return;
 
     kalman_update(kf, height, R_BARO, 0);
 }
 
-void kalman_update_accel(KalmanFilter *kf, float acceleration) {
+void kalman_update_accel(kalman_filter_t *kf, float acceleration) {
     kalman_update(kf, acceleration, R_ACCEL, 2);
 }

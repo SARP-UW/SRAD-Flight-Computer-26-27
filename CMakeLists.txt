@@ -65,7 +65,7 @@ add_executable(${CMAKE_PROJECT_NAME}
     App/States/Inc/state_machine.h
     App/States/Src/state_machine.c
     App/States/Inc/states.h
-    App/Utils/Src/kalman_filter_estimate_altitude.c
+    App/Utils/Src/kalman_filter.c
     App/States/Inc/safe.h
     App/States/Src/safe.c
     App/Utils/Inc/matrix.h
@@ -73,7 +73,9 @@ add_executable(${CMAKE_PROJECT_NAME}
     App/Utils/Inc/low_pass_filter.h
     App/Utils/Src/low_pass_filter.c
     Core/Inc/main.h
-    Core/Src/main.c)
+    Core/Src/main.c
+    App/Utils/Src/timer_callbacks.c
+    App/Utils/Inc/linear_regression.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
