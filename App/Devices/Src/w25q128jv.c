@@ -1,5 +1,3 @@
-
-
 /**
  * @file App/Devices/Src/w25q128jv.c
  * @authors Michael Zheng
@@ -26,7 +24,6 @@
  * @section Definitions and global variables
  **************************************************************************************************/
 
-#define FLASH_SIZE_BYTES (16UL * 1024 * 1024) // 16,777,216 bytes = 16MB
 // Basic Commands
 // ref: Datasheet page 20
 #define SR1_READ    0x05
@@ -124,7 +121,7 @@ static HAL_StatusTypeDef check_write_enable(void) {
         return status;
     }
     // Write enable bit is in position S1 of status register 1, make sure it is 1
-    if ((sr1 & 0b00000010) == 0) { // Throw error if write enable bit is not set
+    if ((sr1 & 0x2) == 0) { // 0b00000010, Throw error if write enable bit is not set
         return HAL_ERROR;
     }
     return HAL_OK;
@@ -147,7 +144,7 @@ HAL_StatusTypeDef extern_flash_is_busy(void) {
     if (status != HAL_OK) {
         return status;
     }
-    busy = (status_reg & 0b00000001) != 0; // Busy bit is the LSB of status register 1
+    busy = (status_reg & 0x1) != 0; // 0b00000001, Busy bit is the LSB of status register 1
 
     if (busy) {
         return HAL_BUSY;
@@ -274,7 +271,7 @@ HAL_StatusTypeDef sector_erase(uint32_t address) {
     }
 
     // Ensure sector location is within the size of memory
-    if (address >= FLASH_SIZE_BYTES || address + 4096U > FLASH_SIZE_BYTES) {
+    if (address >= EXTERN_FLASH_SIZE_BYTES || address + 4096U > EXTERN_FLASH_SIZE_BYTES) {
         return HAL_ERROR;
     }
 
@@ -329,7 +326,7 @@ HAL_StatusTypeDef read_data(uint32_t address, uint8_t *buffer, uint32_t len) {
     if (buffer == NULL || len == 0) {
         return HAL_ERROR;
     }
-    if (address >= FLASH_SIZE_BYTES || len > FLASH_SIZE_BYTES - address) {
+    if (address >= EXTERN_FLASH_SIZE_BYTES || len > EXTERN_FLASH_SIZE_BYTES - address) {
         return HAL_ERROR;
     }
 
@@ -358,7 +355,7 @@ HAL_StatusTypeDef write_data(uint32_t address, uint8_t *data, uint16_t len) {
         return HAL_ERROR;
     }
     // Ensure the write fits within flash memory
-    if (address >= FLASH_SIZE_BYTES || address + len > FLASH_SIZE_BYTES) {
+    if (address >= EXTERN_FLASH_SIZE_BYTES || address + len > EXTERN_FLASH_SIZE_BYTES) {
         return HAL_ERROR;
     }
     // Ensure the write fits within a single page (256 bytes)

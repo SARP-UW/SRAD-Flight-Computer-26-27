@@ -16,11 +16,14 @@
 #include "stm32f4xx_hal.h"
 #include "bmi088.h"
 #include "safe.h"
+#include "buzzer.h"
+#include "stm32f4xx_hal.h"
+#include "state_machine.h"
 
 static bool restart_needed = false;
 bmi088_data_t imu_data;
 
-void enter_safe_state(State_Context *context) {
+State enter_safe_state(State_Context *context) {
 
     switch (context->prev_state) {
         case PRE_FLIGHT:
