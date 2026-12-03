@@ -31,7 +31,7 @@ typedef struct {
     HAL_StatusTypeDef imu_status;
     HAL_StatusTypeDef baro_status;
     State prev_state; // Previous state before the current state
-} State_Context;
+} __attribute__((packed)) State_Context;
 
 /**
  * @brief Updates the state machine based on the next state and the current context.

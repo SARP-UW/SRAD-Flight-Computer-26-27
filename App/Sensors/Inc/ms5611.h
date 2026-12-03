@@ -30,7 +30,7 @@ typedef enum {
 typedef struct {
     float pressure;    // Pressure in mbar
     float temperature; // Temperature in Kelvin
-} ms5611_data_t;
+} __attribute__((packed)) ms5611_data_t;
 
 /**************************************************************************************************
  * @section Function Definitions
