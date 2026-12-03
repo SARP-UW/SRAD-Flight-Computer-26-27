@@ -39,7 +39,7 @@ State update_descent(State_Context *context) {
         return DESCENT;
     }
 
-    context->baro_status = baro_estimate_altitude(&context->altitude);
+    context->baro_status = baro_estimate_altitude_blk(&context->altitude);
     if (context->baro_status != HAL_OK) {
         return SAFE;
     }
