@@ -47,6 +47,15 @@ typedef struct {
 HAL_StatusTypeDef init_ms5611(ms5611_osr_t osr);
 
 /**
+ * @brief Requests a new set of pressure and temperature measurements from the MS561101BA03 barometer.
+ *        This function should be called before calling update_ms5611() to ensure that the latest
+ *        measurements are used for calculations.
+ *
+ * @return HAL_StatusTypeDef HAL_OK if the request was successful, or an error code otherwise.
+ */
+HAL_StatusTypeDef request_ms5611_data(void);
+
+/**
  * @brief Updates the ms5611_data_t structure with pressure, temperature, and altitude values.
  * @param data pointer to the ms5611_data_t structure to store the barometer data.
  * @return HAL_StatusTypeDef HAL_OK if the update was successful, or an error code otherwise.

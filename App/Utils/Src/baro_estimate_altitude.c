@@ -62,3 +62,18 @@ HAL_StatusTypeDef baro_estimate_altitude(float *altitude) {
     *altitude = h;
     return HAL_OK;
 }
+
+HAL_StatusTypeDef baro_estimate_altitude_blk(float *altitude) {
+    HAL_StatusTypeDef status = request_ms5611_data();
+    if (status != HAL_OK) {
+        return status;
+    }
+
+    // Wait for the barometer to complete its measurements
+    // The delay time depends on the oversampling ratio (OSR) used in the MS5611 sensor.
+    // For example, if OSR_4096 is used, the maximum conversion time is 9.04 ms.
+    HAL_Delay(10); // Delay for 10 ms to ensure measurements are complete
+
+    *altitude = baro_estimate_altitude(altitude);
+    return HAL_OK;
+}

@@ -16,6 +16,7 @@
   * - Right now, the ARR is set to 999, with a prescaler of 71, which means the interrupt will fire every 1 ms. 
   */
 
+#include <stdbool.h>
 #include "buzzer.h"
 #include "pinout.h"
 #include "tim.h"
@@ -96,38 +97,35 @@ void buzzer_stop_beeping(void){
     buzzer_off();
 }
 
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
-{
-    if (htim->Instance == TIM3) {
-        switch (buzzer_state) {
+void buzzer_interrupt_handler(void) {
+    switch (buzzer_state) {
 
-            case BUZZER_BEEPING:
-                if (--ticks_remaining == 0) {
-                    buzzer_is_on = !buzzer_is_on;
-                    if (buzzer_is_on) {
-                        buzzer_on();
-                        ticks_remaining = BEEP_TICKS;
-                    } else {
-                        buzzer_off();
-                        ticks_remaining = BEEP_TICKS;
-                    }
-                }
-                break;
-        
-            case BUZZER_SOUND_FOR:
-                if (--ticks_remaining == 0) {
+        case BUZZER_BEEPING:
+            if (--ticks_remaining == 0) {
+                buzzer_is_on = !buzzer_is_on;
+                if (buzzer_is_on) {
+                    buzzer_on();
+                    ticks_remaining = BEEP_TICKS;
+                } else {
                     buzzer_off();
-                    buzzer_is_on = false;
-                    buzzer_state = BUZZER_IDLE;
-                    HAL_TIM_Base_Stop_IT(&INTERRUPT_TIMER);
+                    ticks_remaining = BEEP_TICKS;
                 }
-                break;
-        
-            case BUZZER_IDLE:
-            default:
+            }
+            break;
+    
+        case BUZZER_SOUND_FOR:
+            if (--ticks_remaining == 0) {
                 buzzer_off();
+                buzzer_is_on = false;
+                buzzer_state = BUZZER_IDLE;
                 HAL_TIM_Base_Stop_IT(&INTERRUPT_TIMER);
-                break;
-        }
+            }
+            break;
+    
+        case BUZZER_IDLE:
+        default:
+            buzzer_off();
+            HAL_TIM_Base_Stop_IT(&INTERRUPT_TIMER);
+            break;
     }
 }
