@@ -107,7 +107,7 @@ State update_idle_descent(State_Context *context) {
         return SAFE;
     }
     if (under_threshold_timer_ms >= LANDING_DETECTION_INTERVAL_MS) {
-        // Revise how this secondary check is implemented
+        // TODO: Revise how this secondary check is implemented
         float sum_of_squares = (imu_data.accel_x * imu_data.accel_x) + 
                            (imu_data.accel_y * imu_data.accel_y) + 
                            (imu_data.accel_z * imu_data.accel_z);
