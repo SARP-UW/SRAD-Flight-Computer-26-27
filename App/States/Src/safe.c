@@ -24,7 +24,6 @@ static bool restart_needed = false;
 bmi088_data_t imu_data;
 
 State enter_safe_state(State_Context *context) {
-
     switch (context->prev_state) {
         case PRE_FLIGHT:
             if (restart_needed) {
@@ -38,7 +37,9 @@ State enter_safe_state(State_Context *context) {
             return POST_FLIGHT;
 
         default:
-            context->baro_status = baro_estimate_altitude(&context->altitude);
+            float altitude;
+            context->baro_status = baro_estimate_altitude(&altitude);
+            context->altitude = altitude;
             context->imu_status = update_bmi088(&imu_data);
             // log to flash memory
             break;
