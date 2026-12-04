@@ -103,9 +103,10 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Inc
 )
 
-# Add project symbols (macros)
+# Add project symbols (macros) - user defined
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined symbols
+    $<$<CONFIG:Debug>:DEBUG_MODE=1>
+    $<$<NOT:$<CONFIG:Debug>>:DEBUG_MODE=0>
 )
 
 # Remove wrong libob.a library dependency when using cpp files
