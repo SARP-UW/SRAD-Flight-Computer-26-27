@@ -42,7 +42,6 @@ void toggle_continuity_leds(PyroChannel channel, GPIO_TypeDef* led_port, uint16_
 State update_pre_flight(State_Context *context) {
     
     if (!preflight_init){
-
         HAL_StatusTypeDef imu_init_status = init_bmi088();
         HAL_StatusTypeDef baro_init_status = init_ms5611(OSR_2048);
 
