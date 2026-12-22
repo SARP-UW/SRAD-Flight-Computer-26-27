@@ -66,15 +66,17 @@ State update_pre_flight(State_Context *context) {
 
         // collect baro and imu data
         // if there is an error with any of the sensors, goes to safe state
-        context->baro_status = update_bmi088(&imu_data); //collect data from imu
-        if (context->baro_status != HAL_OK){
-            return SAFE;
-        }
-
-        context->imu_status = baro_estimate_altitude_blk(&context->altitude); // collect data from baro
+        context->imu_status = update_bmi088(&imu_data); //collect data from imu
         if (context->imu_status != HAL_OK){
             return SAFE;
         }
+
+        float altitude;
+        context->baro_status = baro_estimate_altitude_blk(&altitude); // collect data from baro
+        if (context->baro_status != HAL_OK){
+            return SAFE;
+        }
+        context->altitude = altitude;
 
 
         // Moves to ascent state if  altitude is greater than 10 and acceleration is greater than 2.5 m/s^2

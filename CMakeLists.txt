@@ -52,8 +52,6 @@ add_executable(${CMAKE_PROJECT_NAME}
     App/Devices/Src/buzzer.c
     App/Devices/Inc/extern_flash.h
     App/Devices/Src/extern_flash.c
-    App/Devices/Inc/usb.h
-    App/Devices/Src/usb.c
     App/States/Inc/pre_flight.h
     App/States/Src/pre_flight.c
     App/States/Inc/ascent.h
@@ -74,6 +72,8 @@ add_executable(${CMAKE_PROJECT_NAME}
     App/Utils/Src/matrix.c
     App/Utils/Inc/low_pass_filter.h
     App/Utils/Src/low_pass_filter.c
+    App/Utils/Inc/cli.h
+    App/Utils/Src/cli.c
     Core/Inc/main.h
     Core/Src/main.c
     App/Utils/Src/timer_callbacks.c
@@ -103,12 +103,6 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Inc
 )
 
-# Add project symbols (macros) - user defined
-target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    $<$<CONFIG:Debug>:DEBUG_MODE=1>
-    $<$<NOT:$<CONFIG:Debug>>:DEBUG_MODE=0>
-)
-
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 
@@ -117,4 +111,17 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
 
     # Add user defined libraries
+)
+
+# ** USER DEFINED COMMANDS **
+# Add project symbols (macros) - user defined
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+    $<$<CONFIG:Debug>:DEBUG_MODE=1>
+    $<$<NOT:$<CONFIG:Debug>>:DEBUG_MODE=0>
+)
+
+# Enable float support in printf and scanf (newlib-nano)
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
+    -u _printf_float
+    # -u _scanf_float   # only if we use sscanf with %f
 )

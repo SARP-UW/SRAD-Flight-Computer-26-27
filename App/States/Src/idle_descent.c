@@ -65,16 +65,18 @@ State update_idle_descent(State_Context *context) {
     //   ref: https://docs.google.com/document/d/14AMPyc_z-sSQZw2hGkxxA7nLwaDc4ogyx1ahcZhJtiA/edit?tab=t.0
     
     // Calculates vertical velocity
-    context->baro_status = baro_estimate_altitude_blk(&context->altitude);
-    if (context->baro_status != HAL_OK) {
+    float altitude;
+    context->baro_status = baro_estimate_altitude_blk(&altitude);
+    if (context->baro_status != HAL_OK){
         return SAFE;
     }
+    &context->altitude = altitude;
 
     if(!landing_detection_started) {
         prev_altitude_m = context->altitude;
         prev_altitude_time_ms = HAL_GetTick();
 
-        low_pass_filter_init_blank(&vertical_speed_lpf, 1.0f);
+        low_pass_filter_init_blank(&vertical_speed_lpf, 1.0f); // below 5hz is ideal
 
         landing_detection_started = true;
         return IDLE_DESCENT;
@@ -106,18 +108,18 @@ State update_idle_descent(State_Context *context) {
     if (context->imu_status != HAL_OK) {
         return SAFE;
     }
-    if (under_threshold_timer_ms >= LANDING_DETECTION_INTERVAL_MS) {
-        // TODO: Revise how this secondary check is implemented
-        float sum_of_squares = (imu_data.accel_x * imu_data.accel_x) + 
-                           (imu_data.accel_y * imu_data.accel_y) + 
-                           (imu_data.accel_z * imu_data.accel_z);
-        float magnitude = sqrtf(sum_of_squares);
-        if (fabsf(magnitude - 9.81f) < LANDING_DETECTION_ACCELERATION_TOLERANCE) {
-            return POST_FLIGHT;
-        } else {
-            return IDLE_DESCENT;
-        }
-    }
+    // if (under_threshold_timer_ms >= LANDING_DETECTION_INTERVAL_MS) { // redundant secondary check
+    //     // TODO: Revise how this secondary check is implemented
+    //     float sum_of_squares = (imu_data.accel_x * imu_data.accel_x) + 
+    //                        (imu_data.accel_y * imu_data.accel_y) + 
+    //                        (imu_data.accel_z * imu_data.accel_z);
+    //     float magnitude = sqrtf(sum_of_squares);
+    //     if (fabsf(magnitude - 9.81f) < LANDING_DETECTION_ACCELERATION_TOLERANCE) {
+    //         return POST_FLIGHT;
+    //     } else {
+    //         return IDLE_DESCENT;
+    //     }
+    // }
 
     return IDLE_DESCENT;
 }
