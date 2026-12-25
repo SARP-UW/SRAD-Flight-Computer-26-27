@@ -12,12 +12,10 @@
  */
 
 /** Notes
- * - Likely NEEDS secondary check for landing detection,
- *   mainly by analyzing acceleration data
- * JUDE: 
  * - I don't love that the under_threshold_timer resets to zero if
  *   a single measurment is above the threshold. I worry that noise, or a strong gust
  *   of wind could prevent the state machine from switching to the post_flight state. 
+ *       - Addressed with under_threshold_timer
  * - I also realize that due to the speed of the processor we may be working with 
  *   altitude values that are incredibly close to one another, and very small differences 
  *   in time. Maybe this is not inherently bad, but it is something to keep in mind.
