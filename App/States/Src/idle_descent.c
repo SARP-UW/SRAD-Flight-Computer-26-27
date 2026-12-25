@@ -87,12 +87,12 @@ State update_idle_descent(State_Context *context) {
         float vertical_speed = (context->altitude - prev_altitude_m) / (time_interval_ms / 1000.0f);
         // low pass filter
         vertical_speed = fabsf(low_pass_filter_update(&vertical_speed_lpf, vertical_speed, time_interval_ms));
-        
+
         if (vertical_speed < LANDING_DETECTION_MAX_VELOCITY) {
             under_threshold_timer_ms += time_interval_ms;
         } else {
             if (under_threshold_timer_ms > time_interval_ms) {
-                under_threshold_timer_ms -= time_interval_ms; // it would be bad if we set a uint32 negative
+                under_threshold_timer_ms -= time_interval_ms; // do not set a uint32 as negative
             } else {
                 under_threshold_timer_ms = 0;
             }
@@ -107,17 +107,8 @@ State update_idle_descent(State_Context *context) {
         return SAFE;
     }
     if (under_threshold_timer_ms >= LANDING_DETECTION_INTERVAL_MS) {
-        // TODO: Revise how this secondary check is implemented
-        float sum_of_squares = (imu_data.accel_x * imu_data.accel_x) + 
-                           (imu_data.accel_y * imu_data.accel_y) + 
-                           (imu_data.accel_z * imu_data.accel_z);
-        float magnitude = sqrtf(sum_of_squares);
-        if (fabsf(magnitude - 9.81f) < LANDING_DETECTION_ACCELERATION_TOLERANCE) {
-            return POST_FLIGHT;
-        } else {
-            return IDLE_DESCENT;
-        }
+        return POST_FLIGHT;
+    } else {
+        return IDLE_DESCENT;
     }
-
-    return IDLE_DESCENT;
 }
