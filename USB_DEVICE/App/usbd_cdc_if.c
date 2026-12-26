@@ -275,7 +275,7 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
 static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
 {
   /* USER CODE BEGIN 6 */
-  USB_RxCallback(Buf, Len); // Call the callback function to handle the received data, cli.c
+  USB_RxCallback(Buf, Len); // Call our custom callback function to store the received data, cli.c
 
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]);
   USBD_CDC_ReceivePacket(&hUsbDeviceFS);
