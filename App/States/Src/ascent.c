@@ -34,6 +34,7 @@
 #include "pyro.h"
 #include "ascent.h"
 #include "linear_regression.h"
+#include "baro_estimate_altitude.h"
 
 /**
  * These values represent the initial state of the rocket upon entering
@@ -67,7 +68,7 @@ const float process_noise[3][3] = {
 volatile float altitudes_m[WINDOW_SIZE] = {0}; // Array to hold the last WINDOW_SIZE altitude measurements
 volatile uint8_t num_meas_in_array = 0;
 
-bmi088_data_t imu_data;
+static bmi088_data_t imu_data;
 kalman_filter_t kalman_filter;
 HAL_StatusTypeDef status;
 volatile float altitude_m = 0;
