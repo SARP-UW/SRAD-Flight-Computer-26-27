@@ -4,14 +4,22 @@
  * @brief Command-line interface for communicating between the FC and host over USB
  */
 
-#include "main.h"
+#include "cli.h"
+
+#include "state_machine.h"
+#include "extern_flash.h"
+#include "w25q128jv.h"
+#include "pyro.h"
+#include "bmi088.h"
+#include "ms5611.h"
+
 #include "usbd_cdc_if.h"
 #include <string.h>
 
 #define USB_BUFLEN_BYTES 512
 
 static uint8_t USB_TxBuf[USB_BUFLEN_BYTES];
-static uint16_t USB_TxBufLen;
+static uint16_t USB_TxBufPosition = 0; // tracks the index of the next empty byte in USB_TxBuf
 
 typedef enum {
 	EMPTY,   // no data (the last command was processed)
@@ -85,48 +93,88 @@ void USB_RxCallback(uint8_t *Buf, uint32_t *Len) {
 	}
 }
 
-// ! wip
-HAL_StatusTypeDef cli_append() { // Appends data to the USB transmit buffer
+HAL_StatusTypeDef cli_append(const char *input) { // Appends data to the USB transmit buffer
+	uint16_t len = (uint16_t)strlen(input);
 	if (USB_TxBufLen + len > USB_BUFLEN_BYTES) {
 		return HAL_ERROR; // Buffer overflow
 	}
-	USBD_CDC_SetRxBuffer(&hUsbDeviceFS, USB_RxBuf);
-	USBD_CDC_ReceivePacket(&hUsbDeviceFS);
+
+	memcpy(&USB_TxBuf[USB_TxBufPosition], input, len);
+	USB_TxBufPosition += len;
 	return HAL_OK;
 }
 
-// ! wip
 HAL_StatusTypeDef cli_transmit() {
-	HAL_StatusTypeDef status = CDC_Transmit_FS(USB_TxBuf, USB_TxBufLen)
+	HAL_StatusTypeDef status = CDC_Transmit_FS(USB_TxBuf, USB_TxBufLen);
 	if (status == USBD_BUSY) {
 		// handle busy state (e.g., wait and retry, or return an error)
 		return HAL_BUSY;
-	}
-	else if (status != HAL_OK) {
-		// handle transmission error (e.g., log it, retry, etc.)
+	} else if (status != USBD_OK) {
+		// TODO: handle transmission error (e.g., log it, retry, etc.)
+		USB_TxBufPosition = 0; // Reset buffer position on error
 		return HAL_ERROR;
 	}
+
+	// Wait for transmit to finish - https://community.st.com/stm32-mcus-embedded-software-32/way-to-be-notified-on-cdc-transmit-complete-85297
+	USBD_CDC_HandleTypeDef *cdc = (USBD_CDC_HandleTypeDef *)hUsbDeviceFS.pClassData;
+	uint32_t start_time = HAL_GetTick();
+	while (cdc->TxState != 0) {
+		if (HAL_GetTick() - start_time > CLI_TX_TIMEOUT_MS) { // Exceed configured timeout
+			USB_TxBufPosition = 0; // Reset buffer position on timeout
+			return HAL_TIMEOUT;
+		}
+	}
+
+	USB_TxBufPosition = 0; // Reset buffer position after successful transmission
 	return HAL_OK;
+}
+
+static void cli_printf(const char *fmt, ...) { // https://stackoverflow.com/questions/11302393/creating-a-customised-version-of-printf
+	va_list args;
+	va_start(args, format);
+	int len = vsnprintf((char *)&USB_TxBuf[USB_TxBufPosition], USB_BUFLEN_BYTES - USB_TxBufPosition, format, args);
+	va_end(args);
+
+	if (len < 0 || USB_TxBufPosition + len >= USB_BUFLEN_BYTES) {
+		// Handle error: output was truncated or buffer overflow
+		return;
+	}
+
+	USB_TxBufPosition += len;
+}
+
+static void handle_packet() {
+#if DEBUG_MODE == 0
+	cli_printf("ignored: sensor emulation is disabled in Release builds\n");
+	return;
+#endif
+
+
 }
 
 // Executes the last line received over USB
 HAL_StatusTypeDef cli_update(State_Context *context) {
-	if (!USB_RxFlag) {
-		return HAL_ERROR;
-	}	
+	if (USB_RxFlag == 0) {
+		return OK; // No new command received
+	}
 
-	// After processing, reset the flag
-	USB_RxFlag = 0;
+	if (USB_RxType == PACKET) {
+		handle_packet();
+	} else if (USB_RxType == COMMAND) {
+		handle_command(state, context);
+	} else {
+		cli_printf("invalid message\n");
+	}
 
-	cli_append("> ");
-	cli_transmit();
-
-	// todo add command received msg
+	cli_printf("> ");
+	HAL_StatusTypeDef status = cli_transmit();
 
 	// Reset for the next message
 	USB_RxBufPosition = 0;
 	USB_RxType = EMPTY;
 	USB_RxFlag = 0;
+
+	return status;
 }
 
 

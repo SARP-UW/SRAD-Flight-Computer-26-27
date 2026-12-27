@@ -41,4 +41,10 @@
  * 
  * Pictures showing each of these orientations can be found in the flight computers SOP (linked below).
  */
-#define FC_ORIENTATION 5 
+#define FC_ORIENTATION 5
+
+/**
+ * CLI SETTINGS:
+ * 
+ */
+#define CLI_TX_TIMEOUT_MS 500

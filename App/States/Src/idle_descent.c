@@ -70,7 +70,7 @@ State update_idle_descent(State_Context *context) {
     if (context->baro_status != HAL_OK) {
         return SAFE;
     }
-    &context->altitude = altitude;
+    context->altitude = altitude;
 
     if(!landing_detection_started) {
         prev_altitude_m = context->altitude;

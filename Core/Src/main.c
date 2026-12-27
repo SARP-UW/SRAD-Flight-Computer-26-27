@@ -112,6 +112,7 @@ int main(void)
   while (1)
   {
     curr_state = update_state(curr_state, &context);
+    cli_update(&context);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
