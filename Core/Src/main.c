@@ -29,6 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "state_machine.h"
 #include "init_gpio.h"
+#include "cli.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -112,7 +113,7 @@ int main(void)
   while (1)
   {
     curr_state = update_state(curr_state, &context);
-    cli_update(&context);
+    cli_update(curr_state, &context);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

@@ -116,11 +116,11 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 )
 
 # ** USER DEFINED COMMANDS **
-# Add project symbols (macros) - user defined
-target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    $<$<CONFIG:Debug>:DEBUG_MODE=1>
-    $<$<NOT:$<CONFIG:Debug>>:DEBUG_MODE=0>
-)
+# # Add project symbols (macros) - user defined
+# target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+#     $<$<CONFIG:Debug>:DEBUG_MODE=1>
+#     $<$<NOT:$<CONFIG:Debug>>:DEBUG_MODE=0>
+# )
 
 # Enable float support in printf and scanf (newlib-nano)
 target_link_options(${CMAKE_PROJECT_NAME} PRIVATE

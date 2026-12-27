@@ -22,7 +22,7 @@
 #include "usbd_cdc_if.h"
 
 /* USER CODE BEGIN INCLUDE */
-
+#include "cli.h"
 /* USER CODE END INCLUDE */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -94,7 +94,7 @@ uint8_t UserRxBufferFS[APP_RX_DATA_SIZE];
 uint8_t UserTxBufferFS[APP_TX_DATA_SIZE];
 
 /* USER CODE BEGIN PRIVATE_VARIABLES */
-UBCD_CDC_LineCodingTypeDef LineCoding = {
+USBD_CDC_LineCodingTypeDef LineCoding = {
   115200, /* baud rate*/
   0x00,   /* stop bits-1*/
   0x00,   /* parity - none*/
