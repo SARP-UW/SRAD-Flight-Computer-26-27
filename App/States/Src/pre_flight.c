@@ -26,6 +26,7 @@
 #include "stm32f411xe.h"
 
 
+
 static bmi088_data_t imu_data;
 static bool preflight_init = false;
 
@@ -71,16 +72,19 @@ State update_pre_flight(State_Context *context) {
             return SAFE;
         }
 
+        // Workaround as we cannot take address of a packed struct's member
         float altitude;
-        context->baro_status = baro_estimate_altitude_blk(&altitude); // collect data from baro
+        context->baro_status = baro_estimate_altitude_blk(&altitude);
+        context->altitude = altitude;
         if (context->baro_status != HAL_OK){
             return SAFE;
         }
         context->altitude = altitude;
 
 
+
         // Moves to ascent state if  altitude is greater than 10 and acceleration is greater than 2.5 m/s^2
-        if(context -> altitude >= 10 && imu_data.accel_z >= 2.5){  
+        if(context->altitude >= 10 && imu_data.accel_z >= 2.5){  
             led_off(LED_MCU); 
             return ASCENT;
         }   

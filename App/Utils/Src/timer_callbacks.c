@@ -6,6 +6,7 @@
 
 #include "stm32f411xe.h"
 #include "buzzer.h"
+#include "ascent.h"
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {

@@ -39,12 +39,14 @@ State update_descent(State_Context *context) {
         return DESCENT;
     }
 
+    // Workaround as we cannot take address of a packed struct's member
     float altitude;
-    context->imu_status = baro_estimate_altitude_blk(&altitude); // collect data from baro
-    if (context->imu_status != HAL_OK){
+    context->baro_status = baro_estimate_altitude_blk(&altitude);
+    context->altitude = altitude;
+
+    if (context->baro_status != HAL_OK) {
         return SAFE;
     }
-    &context->altitude = altitude;
 
     if (context->altitude <= MAIN_PYRO_ALTITUDE_M) {
         context->main_pyro_time = HAL_GetTick();
