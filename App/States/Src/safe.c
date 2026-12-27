@@ -21,7 +21,7 @@
 #include "state_machine.h"
 
 static bool restart_needed = false;
-bmi088_data_t imu_data;
+static bmi088_data_t imu_data;
 
 State enter_safe_state(State_Context *context) {
     switch (context->prev_state) {

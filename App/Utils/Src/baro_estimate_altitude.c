@@ -74,6 +74,7 @@ HAL_StatusTypeDef baro_estimate_altitude_blk(float *altitude) {
     // For example, if OSR_4096 is used, the maximum conversion time is 9.04 ms.
     HAL_Delay(10); // Delay for 10 ms to ensure measurements are complete
 
-    *altitude = baro_estimate_altitude(altitude);
-    return HAL_OK;
+    //*altitude = baro_estimate_altitude(altitude);
+    //return HAL_OK;
+    return baro_estimate_altitude(altitude);
 }

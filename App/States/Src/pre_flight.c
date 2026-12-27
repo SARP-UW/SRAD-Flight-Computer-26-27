@@ -26,6 +26,7 @@
 #include "stm32f411xe.h"
 
 
+
 static bmi088_data_t imu_data;
 static bool preflight_init = false;
 
@@ -75,6 +76,7 @@ State update_pre_flight(State_Context *context) {
         if (context->imu_status != HAL_OK){
             return SAFE;
         }
+
 
 
         // Moves to ascent state if  altitude is greater than 10 and acceleration is greater than 2.5 m/s^2
