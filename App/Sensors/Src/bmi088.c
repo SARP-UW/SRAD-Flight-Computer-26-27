@@ -11,6 +11,7 @@
 #include "spi.h"
 #include "gpio.h"
 #include "pinout.h"
+#include "config.h"
 
 /**************************************************************************************************
  * @section Type definitions
@@ -301,6 +302,41 @@ HAL_StatusTypeDef update_bmi088(bmi088_data_t *data) {
     data->gyro_x = convert_gyro_data_rads(gyro_x);
     data->gyro_y = convert_gyro_data_rads(gyro_y);
     data->gyro_z = convert_gyro_data_rads(gyro_z);
+
+    switch (FC_ORIENTATION) {
+        case 1: // +x direction
+            break;
+        case 2: // -x direction
+            data->accel_x = -data->accel_x;
+            data->gyro_x = -data->gyro_x;
+            break;
+        case 3: // +y direction
+            data->accel_x = data->accel_y;
+            data->accel_y = -data->accel_x;
+            data->gyro_x = data->gyro_y;
+            data->gyro_y = -data->gyro_x;
+            break;
+        case 4: // -y direction
+            data->accel_x = -data->accel_y;
+            data->accel_y = data->accel_x;
+            data->gyro_x = -data->gyro_y;
+            data->gyro_y = data->gyro_x;
+            break;
+        case 5: // +z direction
+            data->accel_x = data->accel_z;
+            data->accel_z = -data->accel_x;
+            data->gyro_x = data->gyro_z;
+            data->gyro_z = -data->gyro_x;
+            break;
+        case 6: // -z direction
+            data->accel_x = -data->accel_z;
+            data->accel_z = data->accel_x;
+            data->gyro_x = -data->gyro_z;
+            data->gyro_z = data->gyro_x;
+            break;
+        default:
+            return HAL_ERROR; // Invalid orientation
+    }
 
     return HAL_OK;
 }
