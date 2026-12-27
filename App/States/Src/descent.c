@@ -39,7 +39,11 @@ State update_descent(State_Context *context) {
         return DESCENT;
     }
 
-    context->baro_status = baro_estimate_altitude_blk(&context->altitude);
+    // Workaround as we cannot take address of a packed struct's member
+    float altitude;
+    context->baro_status = baro_estimate_altitude_blk(&altitude);
+    context->altitude = altitude;
+
     if (context->baro_status != HAL_OK) {
         return SAFE;
     }

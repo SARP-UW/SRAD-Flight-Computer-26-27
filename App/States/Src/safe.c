@@ -37,6 +37,7 @@ State enter_safe_state(State_Context *context) {
             return POST_FLIGHT;
 
         default:
+            // Workaround as we cannot take address of a packed struct's member
             float altitude;
             context->baro_status = baro_estimate_altitude(&altitude);
             context->altitude = altitude;
