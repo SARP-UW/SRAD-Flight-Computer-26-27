@@ -40,6 +40,8 @@ add_executable(${CMAKE_PROJECT_NAME}
     App/Utils/Src/init_gpio.c
     App/Utils/Inc/pyro.h
     App/Utils/Src/pyro.c
+    App/Utils/Inc/linear_regression.h
+    App/Utils/Src/linear_regression.c
     App/Sensors/Inc/ms5611.h
     App/Sensors/Src/ms5611.c
     App/Sensors/Inc/bmi088.h

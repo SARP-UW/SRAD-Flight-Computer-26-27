@@ -32,3 +32,5 @@ void buzzer_on(void);
  * @brief Stops the buzzer tone.
  */
 void buzzer_off(void);
+
+void buzzer_interrupt_handler(void);

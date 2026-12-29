@@ -19,3 +19,5 @@
  * @return The updated state (ASCENT or DESCENT).
  */
 State update_ascent(State_Context *context);
+
+void ascent_interrupt_handler();

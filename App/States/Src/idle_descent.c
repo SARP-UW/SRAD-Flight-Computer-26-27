@@ -66,7 +66,10 @@ State update_idle_descent(State_Context *context) {
     //   ref: https://docs.google.com/document/d/14AMPyc_z-sSQZw2hGkxxA7nLwaDc4ogyx1ahcZhJtiA/edit?tab=t.0
     
     // Calculates vertical velocity
-    context->baro_status = baro_estimate_altitude_blk(&context->altitude);
+    // Workaround as we cannot take address of a packed struct's member
+    float altitude;
+    context->baro_status = baro_estimate_altitude_blk(&altitude);
+    context->altitude = altitude;
     if (context->baro_status != HAL_OK) {
         return SAFE;
     }
