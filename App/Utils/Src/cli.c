@@ -218,6 +218,7 @@ static void handle_command(State curr_state, State_Context *context) {
 		}
 	} else if (compare_command(argc, argv, "pyro", "fire")) {
 		if (argc != 4 || strcmp(argv[3], "confirm") != 0 || curr_state != PRE_FLIGHT) { // Safety checks
+			cli_printf("[ERROR] Pyro fire did not meet safety conditions\n");
 			return;
 		}
 		int channel = atoi(argv[2]);
@@ -227,7 +228,7 @@ static void handle_command(State curr_state, State_Context *context) {
 			bmi088_data_t imu_data;
 			update_bmi088(&imu_data);
 			cli_printf("accel,%.3f,%.3f,%.3f\n", imu_data.accel_x, imu_data.accel_y, imu_data.accel_z);
-			cli_printf("gyro,%.3f,%.3f,%.3f\n", imu_data.gyro_x, imu_data.gyro_y, imu_data.gyro_z);
+			cli_printf("gyro_velocity,%.3f,%.3f,%.3f\n", imu_data.gyro_x, imu_data.gyro_y, imu_data.gyro_z);
 		} else if (strcmp(argv[2], "ms5611") == 0) {
 			ms5611_data_t baro_data;
 			update_ms5611(&baro_data);
@@ -239,7 +240,7 @@ static void handle_command(State curr_state, State_Context *context) {
 			Packet packet_data;
 			HAL_StatusTypeDef status = read_packet(address, &packet_data);
 			if (status != HAL_OK) {
-				cli_printf("error,failed to read flash at 0x%lx\n", address);
+				cli_printf("[ERROR] Failed to read flash at 0x%lx\n", address);
 				break;
 			}
 			// Transmit packet_data
@@ -251,7 +252,7 @@ static void handle_command(State curr_state, State_Context *context) {
 	} else if (compare_command(argc, argv, "flash", "erase")) {
 		chip_erase();
 	} else {
-		cli_printf("error,unknown command\n");
+		cli_printf("[ERROR] Unknown command\n");
 	}
 }
 
@@ -266,7 +267,7 @@ HAL_StatusTypeDef cli_update(State curr_state, State_Context *context) {
 	} else if (USB_RxType == COMMAND) {
 		handle_command(curr_state, context);
 	} else {
-		cli_printf("invalid message\n");
+		cli_printf("[ERROR] Invalid message\n");
 	}
 
 	cli_printf("> ");
