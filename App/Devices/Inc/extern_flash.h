@@ -19,8 +19,8 @@ typedef struct {
     uint32_t packet_number;    // Packet number, increments with each new packet
     uint32_t timestamp;        // Timestamp of the data packet
     State state;               // Current state of the system
-    bmi088_data_t bmi088_data; // Data from the BMI088 sensor
-    ms5611_data_t ms5611_data; // Data from the MS5611 sensor
+    bmi088_data_t bmi088_data; // Data from the bmi088 sensor (6-axis IMU)
+    ms5611_data_t ms5611_data; // Data from the ms5611 sensor (barometer)
     bool pyro_fire;            // Was a pyro fired during this packet? True if yes, false if no
     bool backup_pyro_fire;     // Was a backup pyro fired during this packet? True if yes, false if no
     HAL_StatusTypeDef status;  // Status of the data packet

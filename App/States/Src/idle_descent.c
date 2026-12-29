@@ -38,6 +38,9 @@
 #include "pyro.h"
 #include "low_pass_filter.h"
 
+#define LANDING_DETECTION_MAX_VELOCITY 5.0f // m/s
+#define LANDING_DETECTION_INTERVAL_MS 3000U
+
 static bool main_backup_fired = false;  // Flag to track if the main backup pyro has been fired
 static bool landing_detection_started = false;  // Flag to track if landing detection has started
 static float prev_altitude_m = 0;  // Variable to hold the previous altitude for comparison, 

@@ -15,14 +15,6 @@
 #define POST_FLIGHT_LOGGING_DURATION_MS 15000
 
 /**
- * IDLE DESCENT STATE:
- * 
- */
-#define LANDING_DETECTION_MAX_VELOCITY 3.0f // m/s
-#define LANDING_DETECTION_INTERVAL_MS 5000U
-#define LANDING_DETECTION_ACCELERATION_TOLERANCE 2.0f // m/s^2
-
-/**
  * FLIGHT COMPUTER ORIENTATION:
  * 
  * The flight computer can be oriented in six distinct ways. The front of the 
