@@ -32,6 +32,8 @@ typedef struct {
     float temperature; // Temperature in Kelvin
 } __attribute__((packed)) ms5611_data_t;
 
+extern ms5611_data_t sensor_emulation_baro_data;
+
 /**************************************************************************************************
  * @section Function Definitions
  **************************************************************************************************/

@@ -79,6 +79,7 @@ State update_pre_flight(State_Context *context) {
         if (context->baro_status != HAL_OK){
             return SAFE;
         }
+        context->altitude = altitude;
 
 
 

@@ -20,6 +20,8 @@
 #include "gpio.h"
 #include "pinout.h"
 
+ms5611_data_t sensor_emulation_baro_data;
+
 /**************************************************************************************************
  * @section Type definitions
  **************************************************************************************************/
@@ -246,8 +248,12 @@ HAL_StatusTypeDef update_ms5611(ms5611_data_t *data) {
     // Calculate temperature compensated pressure
     int32_t pressure = (((d1 * sens) >> 21) - off) >> 15;
 
+#ifndef ENABLE_SENSOR_EMULATION
     data->temperature = (temp / 100.0f) + 273.15f; // Convert to Kelvin
     data->pressure    = pressure / 100.0f; // Convert to mbar
+#else
+    *data = sensor_emulation_baro_data;
+#endif
 
     return HAL_OK;
 }

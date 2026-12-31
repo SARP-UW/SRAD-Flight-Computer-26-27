@@ -18,6 +18,8 @@ typedef struct {
     float gyro_z;  // Angular velocity around the Z axis (rad/s)
 } __attribute__((packed)) bmi088_data_t;
 
+extern bmi088_data_t sensor_emulation_imu_data;
+
 /**
  * @brief Initializes the BMI088 IMU. 
  * 

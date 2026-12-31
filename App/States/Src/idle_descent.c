@@ -73,12 +73,13 @@ State update_idle_descent(State_Context *context) {
     if (context->baro_status != HAL_OK) {
         return SAFE;
     }
+    context->altitude = altitude;
 
     if(!landing_detection_started) {
         prev_altitude_m = context->altitude;
         prev_altitude_time_ms = HAL_GetTick();
 
-        low_pass_filter_init_blank(&vertical_speed_lpf, 1.0f);
+        low_pass_filter_init_blank(&vertical_speed_lpf, 1.0f); // below 5hz is ideal
 
         landing_detection_started = true;
         return IDLE_DESCENT;

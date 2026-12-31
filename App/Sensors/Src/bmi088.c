@@ -13,6 +13,8 @@
 #include "pinout.h"
 #include "config.h"
 
+bmi088_data_t sensor_emulation_imu_data;
+
 /**************************************************************************************************
  * @section Type definitions
  **************************************************************************************************/
@@ -283,6 +285,7 @@ HAL_StatusTypeDef update_bmi088(bmi088_data_t *data) {
         return status;
     }
 
+#ifndef ENABLE_SENSOR_EMULATION
     // Convert accelerometer data
     // ref: Section 5.3.4 in the datasheet
     int16_t accel_x = (int16_t)((accel_data[1] << 8) | accel_data[0]);
@@ -337,6 +340,9 @@ HAL_StatusTypeDef update_bmi088(bmi088_data_t *data) {
         default:
             return HAL_ERROR; // Invalid orientation
     }
+#else
+    *data = sensor_emulation_imu_data;
+#endif
 
     return HAL_OK;
 }

@@ -1,5 +1,7 @@
 // This file contains all the important values that the client may need to change based on the users preferences.
 
+//#define ENABLE_SENSOR_EMULATION // Disables pyro firing and spoofs sensor data using what is sent over the CLI
+
 /**
  * PYROTECHNIC CHARGE SETTINGS:
  * 
@@ -33,4 +35,9 @@
  * 
  * Pictures showing each of these orientations can be found in the flight computers SOP (linked below).
  */
-#define FC_ORIENTATION 5 
+#define FC_ORIENTATION 5
+
+/**
+ * CLI SETTINGS:
+ */
+#define CLI_TX_TIMEOUT_MS 200
